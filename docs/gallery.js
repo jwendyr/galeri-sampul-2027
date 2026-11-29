@@ -53,10 +53,10 @@ function coverState(b) {
   return b.edition ? 'verified' : b.candidates.length ? 'candidate' : 'missing';
 }
 function coverLabel(b) {
-  return ({verified:'Sampul arsip ditinjau',candidate:'Kandidat scan edisi historis',missing:b.checked?'Sampul belum ditemukan':'Sampul belum ditelusuri'})[coverState(b)];
+  return ({verified:'Sampul arsip ditinjau',candidate:'Kandidat scan edisi',missing:b.checked?'Sampul belum ditemukan':'Sampul belum ditelusuri'})[coverState(b)];
 }
 function archiveUrl(id) {
-  return 'https://archive.org/details/' + encodeURIComponent(id);
+  return 'https://archive.org/details/' + encodeURIComponent(id) + '/page/n0/mode/1up';
 }
 function addLink(list, name, url) {
   if (!url) return;
@@ -79,6 +79,23 @@ function show(b) {
     addLink(editions, [c.title, c.year, c.publisher].filter(Boolean).join(' · '), archiveUrl(c.archive));
   }
   if (editions.children.length) content.append(editions);
+  if (!b.edition && b.candidates.some(c => Number(c.year) > 0 && Number(c.year) <= 1929)) {
+    const peek = el('button', 'Lihat halaman awal kandidat');
+    peek.type = 'button';
+    peek.addEventListener('click', () => {
+      const candidate = b.candidates.find(c => Number(c.year) > 0 && Number(c.year) <= 1929);
+      const preview = el('img');
+      preview.alt = 'Halaman awal scan kandidat untuk ' + b.title;
+      preview.referrerPolicy = 'no-referrer';
+      const help = el('p', 'Halaman awal kandidat · periksa apakah ini sampul dan edisi yang tepat.', 'meta');
+      preview.addEventListener('error', () => {
+        preview.replaceWith(el('p', 'Pratinjau gagal dimuat. Buka scan melalui tautan arsip di atas.'));
+      });
+      peek.replaceWith(help, preview);
+      preview.src = 'https://archive.org/download/' + encodeURIComponent(candidate.archive) + '/page/n0.jpg';
+    }, {once: true});
+    content.append(peek);
+  }
   const lookup = new URL('https://archive.org/search');
   lookup.searchParams.set('query', `mediatype:texts AND title:"${b.title.replaceAll('"','')}" AND creator:"${b.author.replaceAll('"','')}"`);
   if (!b.edition) content.append(anchor('Cari scan edisi lain di Internet Archive', lookup.href));
@@ -87,10 +104,15 @@ function show(b) {
   addLink(links, 'Baca teks sumber', b.text);
   if (b.recordedText !== b.text) addLink(links, 'Buka edisi teks yang dirujuk rekaman', b.recordedText);
   addLink(links, 'Dengarkan rekaman di LibriVox', b.audio);
-  content.append(links, el('p', b.pair || 'Pencocokan teks–audio belum tercatat.', 'meta'));
+  addLink(links, 'RSS audio per bagian', b.feed);
+  const pairing = b.pair.startsWith('Same PG source') ? 'CSV mencatat sumber Gutenberg yang sama.'
+    : b.pair.startsWith('Work match') ? 'Karya cocok menurut metadata. Edisi teks rekaman bisa berbeda.'
+    : 'Pencocokan teks–audio belum tercatat.';
+  content.append(links, el('p', pairing, 'meta'));
   if (b.translator) content.append(el('p', 'Penerjemah rekaman: ' + b.translator, 'meta'));
   content.append(el('p','Cocokkan penerjemah, pembagian bab, dan isi teks sebelum menyelaraskan audio.','meta'));
   content.append(el('h3','Konsep prompt sampul'));
+  content.append(el('p', motifs[b.group + '-' + b.number] ? 'Motif khusus judul pilot' : 'Draf berdasarkan judul dan genre', 'meta'));
   const copy = el('button','Salin prompt'); copy.type = 'button';
   const pre = el('pre',prompt(b));
   copy.addEventListener('click', async () => {
