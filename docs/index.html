@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Katalog 2.000 buku untuk riset sampul dan produksi read-along.">
+<title>Galeri Sampul 2027 · Opus Library</title>
+<link rel="stylesheet" href="gallery.css">
+<script defer src="gallery.js"></script>
+</head>
+<body>
+<header><a href="./">Opus Library</a><a href="#catalog">Katalog read-along</a></header>
+<main>
+<section class="hero"><div><p class="eyebrow">KOLEKSI 2027</p><h1>Galeri Sampul</h1><p>Telusuri sampul arsip, konsep desain baru, serta pasangan teks dan audio untuk edisi read-along.</p></div><div id="featured" aria-label="Contoh sampul arsip"></div></section>
+<section id="catalog" aria-label="Katalog buku">
+<form id="filters">
+<label class="query">Cari buku <input id="query" type="search" placeholder="Judul, penulis, atau genre"></label>
+<label>Segmen <select id="group"><option value="">Semua segmen</option><option value="umum">Dewasa / umum</option><option value="anak">Anak · acuan Wonder House</option></select></label>
+<label>Sampul <select id="cover"><option value="">Semua status</option><option value="verified">Sampul ditinjau</option><option value="candidate">Kandidat scan</option><option value="missing">Belum ada sampul</option></select></label>
+</form>
+<p id="status" role="status">Memuat katalog…</p>
+<div class="grid" id="books"></div>
+<button id="more" hidden>Tampilkan lebih banyak</button>
+</section>
+</main>
+<dialog id="detail" aria-labelledby="book-title"><form method="dialog"><button class="close" aria-label="Tutup">×</button></form><div id="contents"></div></dialog>
+<footer>Opus Library · Katalog riset read-along</footer>
+</body>
+</html>
