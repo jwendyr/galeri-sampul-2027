@@ -6,6 +6,7 @@ let books = [];
 let matches = [];
 let shown = 0;
 let motifs = {};
+let benchmarks = {};
 
 const styles = [
   [/poetry|verse/i, 'Ruang negatif lapang dan metafora visual tunggal. Gunakan garis seperti cetak tinggi atau sapuan tinta dengan ritme tenang.', 'hitam tinta, krem, dan merah oksida'],
@@ -19,6 +20,27 @@ const styles = [
   [/history|historical|biography|memoir/i, 'Satu detail benda atau arsitektur yang sesuai zaman. Bangun komposisi seperti katalog museum dengan hierarki informasi jelas.', 'sepia, biru asap, dan krem'],
 ];
 const defaults = ['Pilih satu motif inti dari sinopsis atau bab yang telah diperiksa dan buat komposisi terpusat. Gunakan bentuk besar yang masih terbaca pada ukuran thumbnail.', 'biru tinta, krem, dan jingga tanah'];
+function benchmark(b) {
+  if (b.edition || b.interior) return null;
+  const exact = {
+    'tao te ching':'tao',
+    'the communist manifesto':'manifesto',
+    'the call of cthulhu':'cthulhu',
+  }[b.title.trim().toLowerCase()];
+  if (exact) return benchmarks[exact];
+  const genre = b.genre;
+  if (b.group === 'anak') {
+    if (/detective|mystery|crime/i.test(genre)) return benchmarks.kidsMystery;
+    if (/fantas|myth|fairy/i.test(genre)) return benchmarks.fantasy;
+    if (/animal/i.test(genre)) return benchmarks.animal;
+    if (/nature|botan|garden/i.test(genre)) return benchmarks.nature;
+    return benchmarks.child;
+  }
+  if (/philosophy|religion|self.help|economics/i.test(genre)) return benchmarks.philosophy;
+  if (/horror|supernatural|gothic/i.test(genre)) return benchmarks.gothic;
+  if (/detective|mystery|crime/i.test(genre)) return benchmarks.mystery;
+  return benchmarks.general;
+}
 function prompt(b) {
   const key = b.group + '-' + b.number;
   const [direction, palette] = styles.find(([pattern]) => pattern.test(b.genre))?.slice(1) || defaults;
@@ -26,6 +48,7 @@ function prompt(b) {
     ? 'Untuk lini anak: gunakan ekspresi, bentuk, dan skala yang mudah dikenali. Jaga nada sesuai isi dan usia yang nanti dikonfirmasi.'
     : 'Untuk lini dewasa/umum: gunakan tipografi editorial dengan kontras yang tenang dan detail ilustrasi secukupnya.';
   const source = b.edition ? 'Pakai scan sebagai acuan unsur historis dan pertahankan karakter karya. Rancang ulang komposisi cover.'
+    : b.interior ? 'Gunakan ilustrasi interior terpilih sebagai dasar cover. Pertahankan tokoh, garis, dan suasana sumber. Perluas latar untuk ruang judul sambil menjaga fokus ilustrasi.'
     : 'Dasarkan detail pada teks atau ilustrasi historis yang telah diperiksa.';
   return [
     `Desain sampul depan edisi read-along 2027 untuk “${b.title}” karya ${b.author}.`,
@@ -33,6 +56,7 @@ function prompt(b) {
     `Palet: ${palette}. ${audience}`,
     source + ' Buat artwork full-bleed dengan ruang kosong untuk judul dan nama penulis. Tanpa teks generatif, logo penerbit, lencana tren, atau kemiripan dengan cover modern tertentu.',
     'Komposisi vertikal 2:3 untuk proof, dengan elemen penting jauh dari garis potong. Tambahkan judul serta nama penulis pada tahap layout. Periksa keterbacaan pada thumbnail marketplace dan buat proof cetak sebelum menetapkan ukuran akhir.',
+    ...(benchmark(b) ? ['Uji desain: ' + benchmark(b).lesson] : []),
   ].join('\n\n');
 }
 function el(tag, label, cls) {
@@ -46,14 +70,17 @@ function anchor(label, url) {
   return a;
 }
 function image(b) {
-  const img = el('img'); img.src = b.edition.image; img.alt = 'Sampul ' + b.title; img.loading = 'lazy';
+  const img = el('img');
+  img.src = (b.edition || b.interior).image;
+  img.alt = (b.edition ? 'Sampul ' : 'Ilustrasi interior ') + b.title;
+  img.loading = 'lazy';
   return img;
 }
 function coverState(b) {
-  return b.edition ? 'verified' : b.candidates.length ? 'candidate' : 'missing';
+  return b.edition ? 'verified' : b.interior ? 'interior' : b.candidates.length ? 'candidate' : 'missing';
 }
 function coverLabel(b) {
-  return ({verified:'Sampul arsip ditinjau',candidate:'Kandidat scan edisi',missing:b.checked?'Sampul belum ditemukan':'Sampul belum ditelusuri'})[coverState(b)];
+  return ({verified:'Sampul arsip ditinjau',interior:'Ilustrasi interior untuk cover',candidate:'Kandidat scan edisi',missing:b.checked?'Sampul belum ditemukan':'Sampul belum ditelusuri'})[coverState(b)];
 }
 function archiveUrl(id) {
   return 'https://archive.org/details/' + encodeURIComponent(id) + '/page/n0/mode/1up';
@@ -71,6 +98,13 @@ function show(b) {
   if (b.edition) {
     content.append(image(b), el('p', [b.edition.year, b.edition.publisher].filter(Boolean).join(' · ')));
     content.append(anchor('Buka halaman sampul di arsip', b.edition.source));
+  } else if (b.interior) {
+    content.append(image(b), el('p', 'Ilustrasi interior untuk konsep cover', 'meta'));
+    if (b.interior.caption) content.append(el('p', b.interior.caption));
+    const sourceLinks = el('ul');
+    addLink(sourceLinks, 'Buka ilustrasi sumber', b.interior.imageSource);
+    addLink(sourceLinks, 'Buka buku sumber', b.interior.source);
+    content.append(sourceLinks);
   } else {
     content.append(el('p', coverLabel(b)));
   }
@@ -79,7 +113,7 @@ function show(b) {
     addLink(editions, [c.title, c.year, c.publisher].filter(Boolean).join(' · '), archiveUrl(c.archive));
   }
   if (editions.children.length) content.append(editions);
-  if (!b.edition && b.candidates.some(c => Number(c.year) > 0 && Number(c.year) <= 1929)) {
+  if (!b.edition && !b.interior && b.candidates.some(c => Number(c.year) > 0 && Number(c.year) <= 1929)) {
     const peek = el('button', 'Lihat halaman awal kandidat');
     peek.type = 'button';
     peek.addEventListener('click', () => {
@@ -99,6 +133,20 @@ function show(b) {
   const lookup = new URL('https://archive.org/search');
   lookup.searchParams.set('query', `mediatype:texts AND title:"${b.title.replaceAll('"','')}" AND creator:"${b.author.replaceAll('"','')}"`);
   if (!b.edition) content.append(anchor('Cari scan edisi lain di Internet Archive', lookup.href));
+  const comp = benchmark(b);
+  if (comp) {
+    const reference = el('section', '', 'benchmark');
+    reference.append(el('h3', 'Pembanding desain cover'));
+    const cover = el('img');
+    cover.src = 'https://images.penguinrandomhouse.com/cover/' + comp.isbn;
+    cover.loading = 'lazy';
+    cover.alt = 'Cover pembanding: ' + comp.title;
+    cover.addEventListener('error', () => cover.remove());
+    reference.append(cover, el('p', comp.title + ' · ' + comp.publisher + ' · ISBN ' + comp.isbn));
+    reference.append(el('p', 'Halaman penerbit/distributor menampilkan label Best Seller. Angka penjualan edisi dan peringkat lintas penerbit belum tersedia.', 'meta'));
+    reference.append(el('p', comp.lesson), anchor('Buka sampul dan detail edisi pembanding', comp.url));
+    content.append(reference);
+  }
   content.append(el('h3', 'Teks dan audio read-along'));
   const links = el('ul');
   addLink(links, 'Baca teks sumber', b.text);
@@ -128,10 +176,12 @@ function append() {
   for (const b of batch) {
     const card = el('article', '', 'card');
     const visual = el('div', '', 'visual');
-    visual.append(b.edition ? image(b) : el('span',coverLabel(b)));
+    visual.append(b.edition || b.interior ? image(b) : el('span',coverLabel(b)));
     const info = el('section');
     const open = el('button','Lihat detail'); open.type = 'button'; open.addEventListener('click',() => show(b));
-    info.append(el('h2',b.title),el('p',b.author,'meta'),open);
+    info.append(el('h2',b.title),el('p',b.author,'meta'));
+    if (b.interior && !b.edition) info.append(el('p',coverLabel(b),'meta'));
+    info.append(open);
     card.append(visual,info);
     $('books').append(card);
   }
@@ -142,16 +192,16 @@ function search() {
   const terms = $('query').value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
   matches = books.filter(b =>
     (!$('group').value || b.group === $('group').value)
-    && (!$('cover').value || coverState(b) === $('cover').value)
+    && (!$('cover').value || ($('cover').value === 'benchmark' ? benchmark(b) : coverState(b) === $('cover').value))
     && terms.every(t => b.key.includes(t)));
   $('books').replaceChildren(); shown = 0;
-  $('status').textContent = `${number.format(matches.length)} judul · ${number.format(matches.filter(b=>b.edition).length)} sampul ditinjau`;
+  $('status').textContent = `${number.format(matches.length)} judul · ${number.format(matches.filter(b=>b.edition).length)} sampul ditinjau · ${number.format(matches.filter(b=>!b.edition && b.interior).length)} ilustrasi interior`;
   append();
 }
 async function start() {
-  const responses = await Promise.all([fetch('catalog.json'),fetch('motifs.json')]);
+  const responses = await Promise.all([fetch('catalog.json'),fetch('motifs.json'),fetch('benchmarks.json')]);
   if (!responses.every(r=>r.ok)) throw new Error('Data unavailable');
-  [books,motifs] = await Promise.all(responses.map(r=>r.json()));
+  [books,motifs,benchmarks] = await Promise.all(responses.map(r=>r.json()));
   books.forEach(b=>b.key=[b.title,b.author,b.genre].join(' ').toLocaleLowerCase());
   books.sort((a,b)=>a.number-b.number || a.group.localeCompare(b.group));
   $('featured').append(...books.filter(b=>b.edition).slice(0,4).map(image));

@@ -1,0 +1,86 @@
+{
+  "child": {
+    "title": "Classics: A Collection of Stories that Never Grow Old",
+    "publisher": "Wonder House Books",
+    "isbn": "9789362140333",
+    "url": "https://www.penguinrandomhouse.com/books/836234/",
+    "lesson": "Buat judul menonjol dan pilih adegan yang segera menyampaikan jenis petualangannya. Fokuskan cover pada satu momen dari karya sendiri."
+  },
+  "nature": {
+    "title": "The Secret Garden",
+    "publisher": "Pushkin Children’s Books",
+    "isbn": "9781782695479",
+    "url": "https://www.penguinrandomhouse.com/books/797840/",
+    "lesson": "Gunakan tumbuhan untuk mengarahkan mata ke judul dan titik fokus. Pilih flora serta suasana dari cerita sendiri."
+  },
+  "fantasy": {
+    "title": "Alice in Wonderland",
+    "publisher": "Wonder House Books",
+    "isbn": "9789390093038",
+    "url": "https://www.penguinrandomhouse.com/books/831608/",
+    "lesson": "Pastikan tokoh dan dunia ceritanya terbaca dalam sekali lihat. Utamakan siluet yang kuat dan hierarki judul di ukuran thumbnail."
+  },
+  "animal": {
+    "title": "The Complete Tales of Winnie-the-Pooh",
+    "publisher": "Dutton Books for Young Readers",
+    "isbn": "9780525457237",
+    "url": "https://www.penguinrandomhouse.com/books/835854/",
+    "lesson": "Bangun suasana hangat melalui satu gestur tokoh dan latar alam sederhana. Kembangkan rupa tokoh baru dari teks sumber."
+  },
+  "kidsMystery": {
+    "title": "The Hound of the Baskervilles",
+    "publisher": "Wonder House Books · Illustrated Classics",
+    "isbn": "9789389931150",
+    "url": "https://www.penguinrandomhouse.com/books/831541/",
+    "lesson": "Gunakan satu petunjuk visual untuk membangun rasa penasaran. Pertahankan kontras judul dan sisakan ruang untuk cahaya atau bayangan."
+  },
+  "gothic": {
+    "title": "Frankenstein",
+    "publisher": "DK Classics",
+    "isbn": "9798217136520",
+    "url": "https://www.penguinrandomhouse.com/books/805544/",
+    "lesson": "Untuk kesan edisi kolektor, uji kontras tinggi, siluet yang tegas, dan ornamen secukupnya. Motif diambil dari karya sendiri."
+  },
+  "philosophy": {
+    "title": "Meditations",
+    "publisher": "Penguin Classics · Clothbound",
+    "isbn": "9780141395869",
+    "url": "https://www.penguinrandomhouse.com/books/297613/",
+    "lesson": "Uji pola sederhana dan tipografi yang tenang. Pilih simbol yang berhubungan dengan gagasan buku sendiri."
+  },
+  "mystery": {
+    "title": "The Hound of the Baskervilles",
+    "publisher": "Melville House · The Art of the Novella",
+    "isbn": "9781612192604",
+    "url": "https://www.penguinrandomhouse.com/books/30472/",
+    "lesson": "Coba versi minimalis dengan satu fokus dan ruang negatif luas. Isyaratkan misteri lewat satu petunjuk yang spesifik untuk cerita."
+  },
+  "general": {
+    "title": "Little Women",
+    "publisher": "DK Classics",
+    "isbn": "9798217136483",
+    "url": "https://www.penguinrandomhouse.com/books/804216/",
+    "lesson": "Uji hierarki judul dan motif dekoratif yang merujuk ke latar atau hubungan tokoh. Cek keterbacaan tanpa mengandalkan foil atau finishing cetak."
+  },
+  "tao": {
+    "title": "Tao Te Ching",
+    "publisher": "Fingerprint",
+    "isbn": "9789386538185",
+    "url": "https://www.penguinrandomhouse.com/books/831760/",
+    "lesson": "Uji kesan kontemplatif lewat ruang kosong dan satu metafora alam dari teks. Buat komposisi, bentuk, dan susunan judul yang baru."
+  },
+  "manifesto": {
+    "title": "The Communist Manifesto",
+    "publisher": "Penguin Classics · Clothbound",
+    "isbn": "9780141395906",
+    "url": "https://www.penguinrandomhouse.com/books/317440/",
+    "lesson": "Uji bahasa visual pamflet dengan bidang kuat dan satu motif berulang yang dirancang sendiri."
+  },
+  "cthulhu": {
+    "title": "The Call of Cthulhu and Other Weird Stories",
+    "publisher": "Penguin Classics Deluxe",
+    "isbn": "9780143106487",
+    "url": "https://www.penguinrandomhouse.com/books/296478/",
+    "lesson": "Satu citra ganjil dan kontras yang kuat bisa menyampaikan horor kosmik. Buat metafora sendiri dari cerita, termasuk skala dan sudut pandangnya."
+  }
+}
